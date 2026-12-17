@@ -289,7 +289,7 @@ with sync_playwright() as p:
     check('Text to Columns asks before replacing neighboring data', page.locator('#confirm-action').count()==1 and val(0,3)=='Changed')
     page.locator('#confirm-action').click()
     check('Confirmed split writes to chosen destination', val(0,3)==1 and val(0,4)=='hello')
-    hidden_roundtrip=page.evaluate("""async()=>{const w=new Gridline.Workbook();w.activeSheet.hiddenCols.add(2);w.activeSheet.colWidths.set(2,144);const restored=(await Gridline.importXLSX(await Gridline.exportXLSX(w))).workbook;return restored.activeSheet.hiddenCols.has(2)&&Math.abs(restored.activeSheet.colWidths.get(2)-144)<0.01;}""")
+    hidden_roundtrip=page.evaluate("""async()=>{const w=new Gridline.Workbook();w.setRaw(w.activeSheet,0,3,'D1');w.activeSheet.hiddenCols.add(2);w.activeSheet.colWidths.set(2,144);const restored=(await Gridline.importXLSX(await Gridline.exportXLSX(w))).workbook;return restored.activeSheet.hiddenCols.has(2)&&Math.abs(restored.activeSheet.colWidths.get(2)-144)<0.01;}""")
     check('XLSX round-trip preserves hidden columns and widths',hidden_roundtrip)
     check('Browser interactions produce no uncaught JavaScript errors', not errors, errors)
     goto('J1')
